@@ -156,8 +156,8 @@
                     </div>
                     <div class="bg-amber-50/70 border border-amber-100 p-4 rounded-2xl">
                         <div class="text-2xl mb-1">⏱️</div>
-                        <div class="font-bold text-slate-900">30 mp / 50 mp időkeret</div>
-                        <div class="text-sm text-slate-600">Elméletnél 30 mp, kódolásnál és számolásnál 50 mp!</div>
+                        <div class="font-bold text-slate-900">3 perc / 4,5 perc időkeret</div>
+                        <div class="text-sm text-slate-600">Elméletnél 3 perc, pszeudokódos és számolós feladatoknál 4,5 perc!</div>
                     </div>
                     <div class="bg-emerald-50/70 border border-emerald-100 p-4 rounded-2xl">
                         <div class="text-2xl mb-1">🧩</div>
@@ -221,7 +221,7 @@
                         <!-- Visszaszámláló -->
                         <div id="timer-box" class="bg-slate-900 text-white px-4 py-1.5 rounded-xl flex items-center gap-2 font-mono font-bold text-base sm:text-lg shadow">
                             <span>⏱️</span>
-                            <span id="timer-text">30 mp</span>
+                            <span id="timer-text">03:00</span>
                         </div>
                     </div>
                 </div>
@@ -245,7 +245,7 @@
                         Feleletválasztós feladat
                     </span>
                     <span id="time-info-badge" class="text-xs font-semibold text-slate-500">
-                        Időkeret: 30 másodperc
+                        Időkeret: 3 perc
                     </span>
                 </div>
 
@@ -309,19 +309,21 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
                     <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-2xl">
                         <div class="text-xs font-bold uppercase text-indigo-600 mb-1">Pontszám</div>
-                        <div id="final-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-900">0 / 10</div>
+                        <div id="final-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-900">0 / 100</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 p-4 rounded-2xl">
+                        <div class="text-xs font-bold uppercase text-blue-600 mb-1">Érdemjegy</div>
+                        <div id="final-grade" class="text-2xl sm:text-3xl font-extrabold text-blue-900">1</div>
+                        <div id="final-exact-grade" class="text-xs text-blue-700 mt-0.5">Pontos átlag: 1,00</div>
                     </div>
                     <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl">
                         <div class="text-xs font-bold uppercase text-emerald-600 mb-1">Helyes válasz</div>
-                        <div id="final-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</div>
+                        <div id="final-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0 / 10</div>
+                        <div id="final-earned-pts" class="text-xs text-emerald-700 mt-0.5">0 pont</div>
                     </div>
                     <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl">
                         <div class="text-xs font-bold uppercase text-rose-600 mb-1">Hibás válasz</div>
                         <div id="final-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-700">0</div>
-                    </div>
-                    <div class="bg-amber-50 border border-amber-100 p-4 rounded-2xl">
-                        <div class="text-xs font-bold uppercase text-amber-600 mb-1">Százalék</div>
-                        <div id="final-percent" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0%</div>
                     </div>
                 </div>
 
@@ -379,14 +381,6 @@
                         </svg>
                         <span>Eredmény letöltése PDF-ben</span>
                     </button>
-
-                    <button type="button" onclick="restartQuiz()" 
-                            class="w-full sm:w-auto px-7 py-4 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold rounded-2xl shadow-lg shadow-brand-600/25 transition cursor-pointer inline-flex items-center justify-center gap-2 text-base">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span>Teszt újrakezdése (új kérdésekkel)</span>
-                    </button>
                 </div>
 
                 <!-- Részletes áttekintés -->
@@ -408,37 +402,62 @@
     <script>
         /**
          * 3. ALKALMAZÁS ÁLLAPOTVÁLTOZÓI ÉS GOOGLE ŰRLAP BEÁLLÍTÁSOK
-         * 
-         * TANÁRI BEÁLLÍTÁS (Google Forms összekötés):
-         * 1. Hozz létre egy Google Űrlapot 3 rövid/bekezdéses kérdéssel:
-         *    - Tanuló neve
-         *    - Elért pontszám
-         *    - Részletes válaszok
-         * 2. Kattints az űrlapon a jobb felső sarokban a 3 pontra -> "Előre kitöltött link lekérése" (Get pre-filled link).
-         * 3. Írj be mintaadatokat, kattints a "Link lekérése" gombra, és másold ki az URL-ből a formResponse címet és az entry.XXXX számokat!
          */
         const GOOGLE_FORM_CONFIG = {
-            // Cseréld le a saját Google Űrlapod formResponse linkjére:
-            formActionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfznK2B9t3y_PPDU72LReuWBFMrbWtA59d2wCZbjK0U7DVogQ/viewform?usp=pp_url&entry.1504112163=Kati&entry.674479176=50&entry.523135484=proba',
-            // Cseréld le az egyes mezők entry.XXXXXXXXX azonosítójára:
-            entryStudentName: 'Tanuló neve:',
-            entryScore: 'Elért pontszám:',
-            entryDetails: 'Részletes válaszok'
+            // A saját Google Űrlapod formResponse linkje:
+            formActionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfznK2B9t3y_PPDU72LReuWBFMrbWtA59d2wCZbjK0U7DVogQ/formResponse',
+            // Az egyes mezők entry.XXXXXXXXX azonosítói:
+            entryStudentName: 'entry.1504112163',
+            entryScore: 'entry.674479176',
+            entryDetails: 'entry.523135484'
         };
 
         let studentName = '';
         const TEACHER_EMAIL = 'ikataline@gmail.com';
         const TEACHER_DISPLAY_NAME = 'Antal Katalin-Erzsébet részére';
+        const QUIZ_STORAGE_KEY = 'python_ix_felmero_lezarva_v1';
+        const POINTS_PER_QUESTION = 9;
+        const OFFICIAL_BONUS_POINTS = 10;
         let activeQuestions = [];
         let currentIndex = 0;
-        let score = 0;
+        let correctCount = 0;
         let userHistory = []; // Eredmények tárolása a PDF-hez és az áttekintéshez
         let timerInterval = null;
-        let timeLeft = 30;
+        let timeLeft = 180;
         let isAnswered = false;
         let selectedOption = null; // MCQ vagy Cards kiválasztott értéke
         let dragPlacements = {};   // Drag & Drop hozzárendelések
         let isSubmittedToForm = false;
+
+        function formatSeconds(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function formatDurationLabel(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return s === 0 ? `${m} perc` : `${m} perc ${s} mp`;
+        }
+
+        // Ha a tanuló már befejezte ezen az eszközön, azonnal a lezárt eredményoldalt mutatjuk (nem kezdheti újra)
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const savedRaw = localStorage.getItem(QUIZ_STORAGE_KEY);
+                if (savedRaw) {
+                    const savedData = JSON.parse(savedRaw);
+                    if (savedData && savedData.studentName && Array.isArray(savedData.userHistory)) {
+                        studentName = savedData.studentName;
+                        correctCount = savedData.correctCount || 0;
+                        userHistory = savedData.userHistory;
+                        showResults(true);
+                    }
+                }
+            } catch (e) {
+                console.warn('Helyi tároló olvasási hiba:', e);
+            }
+        });
 
         /**
          * 1. HANGHATÁSOK (Web Audio API - külső hangfájl nélkül)
@@ -533,15 +552,15 @@
          * - 'cards': Fordítókártyák (Flip cards) + helyes kártya kiválasztása
          * - 'fill': Szövegkiegészítés (kis-/nagybetű érzéketlen)
          * - 'drag': Trage și plasează / Párosítás (egér és érintőképernyő támogatással)
-         * Időkeret (timeLimit): 50 mp, ha pszeudokód/program/számolás van, egyébként 30 mp.
+         * Időkeret (timeLimit): 270 mp (4,5 perc), ha pszeudokód/program/számolás van, egyébként 180 mp (3 perc).
          */
         const QUESTION_BANK = [
-            // --- 1. Emlékezés / Megértés (30 mp) ---
+            // --- 1. Emlékezés / Megértés (180 mp = 3 perc) ---
             {
                 id: 1,
                 type: 'mcq',
                 bloom: 'Megértés',
-                timeLimit: 30,
+                timeLimit: 180,
                 question: 'Mi a fő különbség az előltesztelő és a hátultesztelő ciklus működése között?',
                 options: [
                     'A hátultesztelő ciklus magja legalább egyszer biztosan lefut, míg az előltesztelőé egyszer sem, ha a feltétel eleve hamis.',
@@ -552,12 +571,12 @@
                 correctAnswer: 'A hátultesztelő ciklus magja legalább egyszer biztosan lefut, míg az előltesztelőé egyszer sem, ha a feltétel eleve hamis.',
                 explanation: 'Az előltesztelő ciklus (while) a kör előtt vizsgálja a feltételt, míg a hátultesztelő (while True ... break) a ciklusmag végén ellenőrzi a kilépési feltételt.'
             },
-            // --- 2. Emlékezés / Megértés - Fordítókártyák (30 mp) ---
+            // --- 2. Emlékezés / Megértés - Fordítókártyák (180 mp = 3 perc) ---
             {
                 id: 2,
                 type: 'cards',
                 bloom: 'Emlékezés',
-                timeLimit: 30,
+                timeLimit: 180,
                 question: 'Fordítsd meg a kártyákat a súgó megtekintéséhez, majd válaszd ki azt a kártyát, amelyik a HÁTULTESZTELŐ ciklust írja le!',
                 cards: [
                     {
@@ -585,24 +604,24 @@
                 correctAnswer: 'while True: ... break',
                 explanation: 'Mivel a Pythonban nincs külön hátultesztelő ciklusutasítás, végtelen while True ciklusból lépünk ki a feltétel teljesülésekor break utasítással.'
             },
-            // --- 3. Alkalmazás - Számolás / Kifejezés kiértékelése (50 mp) ---
+            // --- 3. Alkalmazás - Számolás / Kifejezés kiértékelése (270 mp = 4,5 perc) ---
             {
                 id: 3,
                 type: 'fill',
                 bloom: 'Alkalmazás',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Legyen n = 32735 egész változó. Milyen számértéket ad eredményül az alábbi kifejezés? (Csak a végeredményt írd be!)',
                 code: 'n % 10 + [n / 10] % 10 + [n / 100] % 10',
                 acceptedAnswers: ['15'],
                 correctAnswer: '15',
                 explanation: 'n % 10 = 5 (utolsó számjegy), [32735/10] % 10 = 3273 % 10 = 3, [32735/100] % 10 = 327 % 10 = 7. Összegük: 5 + 3 + 7 = 15.'
             },
-            // --- 4. Elemzés - Logikai kifejezés kiértékelése (50 mp) ---
+            // --- 4. Elemzés - Logikai kifejezés kiértékelése (270 mp = 4,5 perc) ---
             {
                 id: 4,
                 type: 'mcq',
                 bloom: 'Elemzés',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Legyen a = 5, b = 7 és c = 8. Mi lesz a következő logikai kifejezés értéke?',
                 code: 'a <= b and b < c or c % 2 == 1',
                 options: [
@@ -614,12 +633,12 @@
                 correctAnswer: 'True (Igaz)',
                 explanation: 'a <= b (5 <= 7) igaz, b < c (7 < 8) igaz, így az "and" kapcsolat igaz. Mivel az "or" bal oldala igaz, a teljes kifejezés értéke True (Igaz).'
             },
-            // --- 5. Megértés - Drag & Drop párosítás (30 mp) ---
+            // --- 5. Megértés - Drag & Drop párosítás (180 mp = 3 perc) ---
             {
                 id: 5,
                 type: 'drag',
                 bloom: 'Megértés',
-                timeLimit: 30,
+                timeLimit: 180,
                 question: 'Húzd a megfelelő Python kulcsszavakat a pszeudokód-szerkezetek mellé!',
                 pairs: [
                     { item: 'if ... elif ... else', target: 'Többágú elágazás (egymásba ágyazott Ha)' },
@@ -629,24 +648,24 @@
                 correctAnswer: 'if ... elif ... else → Többágú elágazás | for i in range(1, n + 1) → Számlálós ciklus | while feltétel: → Előltesztelő ciklus',
                 explanation: 'A többágú elágazás az if-elif-else, a számlálós ciklus a for-range (felső határ + 1), az előltesztelő pedig a while.'
             },
-            // --- 6. Alkalmazás - Kód nyomkövetése (50 mp) ---
+            // --- 6. Alkalmazás - Kód nyomkövetése (270 mp = 4,5 perc) ---
             {
                 id: 6,
                 type: 'fill',
                 bloom: 'Alkalmazás',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Mit fog kiírni a képernyőre a következő algoritmus, ha bemenetként a 7 és 23 értékeket olvassuk be? (Formátum: a= 23 b= 7)',
                 code: 'olvassa be a, b\na ← a + b\nb ← a - b\na ← a - b\nírja ki "a= ", a, " b= ", b',
                 acceptedAnswers: ['a= 23 b= 7', 'a=23 b=7', 'a = 23 b = 7', '23 7', '23, 7'],
                 correctAnswer: 'a= 23 b= 7',
                 explanation: 'Ez a segédváltozó nélküli csere algoritmusa: a = 7+23 = 30, majd b = 30-23 = 7, végül a = 30-7 = 23. A két szám felcserélődött!'
             },
-            // --- 7. Alkalmazás - Kód nyomkövetése (50 mp) ---
+            // --- 7. Alkalmazás - Kód nyomkövetése (270 mp = 4,5 perc) ---
             {
                 id: 7,
                 type: 'mcq',
                 bloom: 'Alkalmazás',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Mit jelenít meg az alábbi pszeudokód algoritmus, ha az a változóba az 1234 értéket olvassuk be?',
                 code: 'olvassa be a\nb ← a % 100\na ← [a / 100]\nc ← b * 100 + a\nírja ki c',
                 options: [
@@ -658,12 +677,12 @@
                 correctAnswer: '3412',
                 explanation: 'b = 1234 % 100 = 34 (az utolsó két számjegy), a = [1234 / 100] = 12 (az első két számjegy). Így c = 34 * 100 + 12 = 3412.'
             },
-            // --- 8. Elemzés - Megoldott feladatok (Fagylalt) (50 mp) ---
+            // --- 8. Elemzés - Megoldott feladatok (Fagylalt) (270 mp = 4,5 perc) ---
             {
                 id: 8,
                 type: 'mcq',
                 bloom: 'Elemzés',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'A "Fagylalt" feladatban Ionel S lejért vesz P lejbe kerülő fagylaltokat (nrc ← [S/P]). Miért írja ki az algoritmus a meghívott osztálytársak számára az "nrc - 1" értéket?',
                 code: 'olvassa be S, P\nnrc ← [S / P]\nrest ← S % P\nírja ki "A meghívottak maximális száma: ", nrc - 1',
                 options: [
@@ -675,12 +694,12 @@
                 correctAnswer: 'Mert az nrc darab fagylaltból egyet saját magának is meg kell vennie.',
                 explanation: 'Az összes megvásárolható fagylalt száma [S/P], de mivel Ionel is eszik egyet, legfeljebb nrc - 1 osztálytársát hívhatja meg.'
             },
-            // --- 9. Megértés - Csere algoritmus (30 mp) ---
+            // --- 9. Megértés - Csere algoritmus (180 mp = 3 perc) ---
             {
                 id: 9,
                 type: 'drag',
                 bloom: 'Alkalmazás',
-                timeLimit: 30,
+                timeLimit: 180,
                 question: 'Állítsd helyes sorrendbe a "három pohár szabálya" (segédváltozós csere) lépéseit!',
                 pairs: [
                     { item: 'aux ← a', target: '1. lépés (almalé a segédpohárba)' },
@@ -690,12 +709,12 @@
                 correctAnswer: '1. aux ← a | 2. a ← b | 3. b ← aux',
                 explanation: 'Először elmentjük az "a" értékét az "aux" segédváltozóba, majd felülírjuk "a"-t "b" értékével, végül "b"-be tesszük "aux"-ot.'
             },
-            // --- 10. Alkalmazás - Számtani átlag (50 mp) ---
+            // --- 10. Alkalmazás - Számtani átlag (270 mp = 4,5 perc) ---
             {
                 id: 10,
                 type: 'mcq',
                 bloom: 'Alkalmazás',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Melyik értékadó utasítás rendeli hozzá helyesen a d változóhoz az a, b és c valós változók számtani átlagát?',
                 options: [
                     'd ← a/3 + b/3 + c/3',
@@ -706,12 +725,12 @@
                 correctAnswer: 'd ← a/3 + b/3 + c/3',
                 explanation: 'A műveleti sorrend miatt a zárójel nélküli a + b + c / 3 csak a c-t osztaná 3-mal. A (a+b+c)/3 pedig megegyezik az a/3 + b/3 + c/3 kifejezéssel.'
             },
-            // --- 11. Elemzés - Maximum 3 feladat (50 mp) ---
+            // --- 11. Elemzés - Maximum 3 feladat (270 mp = 4,5 perc) ---
             {
                 id: 11,
                 type: 'cards',
                 bloom: 'Elemzés',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Fordítsd meg a kártyákat! Három szám (x, y, z) maximumának keresésekor miért NEM szabad "különben" ágat írni a második összehasonlításnál? Kattints a helyes indoklásra!',
                 cards: [
                     {
@@ -739,24 +758,24 @@
                 correctAnswer: 'Felülírás veszélye',
                 explanation: 'Mivel a maxim változóban már tároltuk az addigi legnagyobbat, csak akkor szabad frissíteni, ha az új szám (z) valóban nagyobb nála.'
             },
-            // --- 12. Alkalmazás - Kód nyomkövetése (50 mp) ---
+            // --- 12. Alkalmazás - Kód nyomkövetése (270 mp = 4,5 perc) ---
             {
                 id: 12,
                 type: 'fill',
                 bloom: 'Alkalmazás',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Milyen értéke lesz az x változónak a következő utasítássorozat végén, ha a = 3, b = 5 és c = 7? (Csak egy számot írj be!)',
                 code: 'ha a - [b/2] < 0, akkor x ← 1\nkülönben ha a + b - [c/2] < b, akkor x ← 2\nkülönben ha a % b + c > b, akkor x ← 3\nkülönben x ← 4',
                 acceptedAnswers: ['3'],
                 correctAnswer: '3',
                 explanation: '1) 3 - [5/2] = 3 - 2 = 1 (nem < 0). 2) 3 + 5 - [7/2] = 8 - 3 = 5 (nem < 5). 3) 3 % 5 + 7 = 3 + 7 = 10 > 5 (IGAZ), tehát x ← 3.'
             },
-            // --- 13. Elemzés - Ciklusok nyomkövetése (50 mp) ---
+            // --- 13. Elemzés - Ciklusok nyomkövetése (270 mp = 4,5 perc) ---
             {
                 id: 13,
                 type: 'mcq',
                 bloom: 'Elemzés',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Mit jelenít meg a következő pszeudokód algoritmus, ha beolvassuk az n = 6, majd a 4, 8, 7, 21, 3, 6 értékeket?',
                 code: 'olvassa be n, a\ni ← 1; nr ← 0\namíg i < n végezd\n    olvassa be b\n    i ← i + 1\n    ha b % a = 0, akkor nr ← nr + 1\n    a ← b\nírja ki nr',
                 options: [
@@ -768,24 +787,24 @@
                 correctAnswer: '3',
                 explanation: 'Az algoritmus megszámolja, hányszor osztható az aktuális szám (b) az előzővel (a): 8 % 4 = 0 (1), 7 % 8 != 0, 21 % 7 = 0 (2), 3 % 21 != 0, 6 % 3 = 0 (3). Eredmény: 3.'
             },
-            // --- 14. Alkalmazás - Számítás algoritmus (50 mp) ---
+            // --- 14. Alkalmazás - Számítás algoritmus (270 mp = 4,5 perc) ---
             {
                 id: 14,
                 type: 'fill',
                 bloom: 'Alkalmazás',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Mit ír ki az alábbi algoritmus, ha n = 3 és x = 2? (Csak a számot írd be!)',
                 code: 'olvassa be n, x\ni ← 1, n esetén végezd\n    x ← x * x\nírja ki x',
                 acceptedAnswers: ['256'],
                 correctAnswer: '256',
                 explanation: '1. kör (i=1): x = 2*2 = 4. 2. kör (i=2): x = 4*4 = 16. 3. kör (i=3): x = 16*16 = 256. (Az algoritmus x^(2^n)-t számol).'
             },
-            // --- 15. Megértés - Python range() függvény (30 mp) ---
+            // --- 15. Megértés - Python range() függvény (180 mp = 3 perc) ---
             {
                 id: 15,
                 type: 'drag',
                 bloom: 'Megértés',
-                timeLimit: 30,
+                timeLimit: 180,
                 question: 'Párosítsd a Python range() hívásokat az általuk generált számsorozattal!',
                 pairs: [
                     { item: 'range(5)', target: '0, 1, 2, 3, 4' },
@@ -795,12 +814,12 @@
                 correctAnswer: 'range(5) → 0,1,2,3,4 | range(2,10,3) → 2,5,8 | range(5,0,-1) → 5,4,3,2,1',
                 explanation: 'A range felső határa mindig kizárt: a range(5) 0-tól 4-ig megy, a lépésköz pedig megadja az ugrást (pl. 3 vagy -1).'
             },
-            // --- 16. Alkalmazás - Számjegyek feldolgozása (50 mp) ---
+            // --- 16. Alkalmazás - Számjegyek feldolgozása (270 mp = 4,5 perc) ---
             {
                 id: 16,
                 type: 'mcq',
                 bloom: 'Alkalmazás',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Mit ír ki a következő pszeudokód, ha n = 27961?',
                 code: 'citește n\ncât_timp n ≠ 0 execută\n    c ← n mod 10\n    dacă c mod 2 = 1 atunci scrie c\n    n ← n div 10',
                 options: [
@@ -812,24 +831,24 @@
                 correctAnswer: '1, 9, 7 (jobbról balra a páratlan számjegyek)',
                 explanation: 'A mod 10 hátulról lefele bontja a számjegyeket: 1 (páratlan -> kiír), 6 (páros), 9 (páratlan -> kiír), 7 (páratlan -> kiír), 2 (páros).'
             },
-            // --- 17. Elemzés - Python kód nyomkövetése (50 mp) ---
+            // --- 17. Elemzés - Python kód nyomkövetése (270 mp = 4,5 perc) ---
             {
                 id: 17,
                 type: 'fill',
                 bloom: 'Elemzés',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'Mi lesz a "suma" változó végértéke a következő Python program lefutása után? (Csak a számot írd be!)',
                 code: 'x = 1\nsuma = 0\nwhile x <= 5:\n    suma = suma + x\n    if x % 2 == 0:\n        suma = suma + 2\n    x = x + 1',
                 acceptedAnswers: ['21'],
                 correctAnswer: '21',
                 explanation: 'Összeadja az 1..5 számokat (1+2+3+4+5 = 15), és minden páros x-nél (x=2 és x=4) hozzáad még 2-t (+4). Így 15 + 4 + 2 = 21.'
             },
-            // --- 18. Értékelés - Gyakori hibák Pythonban (30 mp) ---
+            // --- 18. Értékelés - Gyakori hibák Pythonban (180 mp = 3 perc) ---
             {
                 id: 18,
                 type: 'cards',
                 bloom: 'Értékelés',
-                timeLimit: 30,
+                timeLimit: 180,
                 question: 'Fordítsd meg a kártyákat, és válaszd ki azt a kódrészletet, amelyik VÉGTELEN CIKLUST eredményez Pythonban!',
                 cards: [
                     {
@@ -857,12 +876,12 @@
                 correctAnswer: 'Hiányzó behúzás',
                 explanation: 'Pythonban a behúzás jelöli a ciklusmagot. Ha az i += 1 nincs behúzva, nem része a ciklusnak, így az i értéke örökre 1 marad.'
             },
-            // --- 19. Alkotás / Alkalmazás - Logikai feltétel megfogalmazása (50 mp) ---
+            // --- 19. Alkotás / Alkalmazás - Logikai feltétel megfogalmazása (180 mp = 3 perc) ---
             {
                 id: 19,
                 type: 'mcq',
                 bloom: 'Alkotás',
-                timeLimit: 50,
+                timeLimit: 180,
                 question: 'Melyik logikai kifejezés igaz akkor és csak akkor, ha az x természetes szám PÁROS és KÉT SZÁMJEGYBŐL áll?',
                 options: [
                     'x % 2 == 0 and x >= 10 and x <= 99',
@@ -873,12 +892,12 @@
                 correctAnswer: 'x % 2 == 0 and x >= 10 and x <= 99',
                 explanation: 'A párosságot az x % 2 == 0, a kétjegyűséget pedig a 10 és 99 közötti intervallum (x >= 10 and x <= 99) biztosítja.'
             },
-            // --- 20. Elemzés - Meteorológiai állomás feladat (50 mp) ---
+            // --- 20. Elemzés - Meteorológiai állomás feladat (270 mp = 4,5 perc) ---
             {
                 id: 20,
                 type: 'mcq',
                 bloom: 'Elemzés',
-                timeLimit: 50,
+                timeLimit: 270,
                 question: 'A "Meteorológiai állomás" feladatban (amely az egymást követő fagyos napok legnagyobb számát keresi) miért szükséges a ciklus UTÁN is egy "ha lg > lgmax, akkor lgmax ← lg" ellenőrzés?',
                 code: 'ha t < 0, akkor\n    lg ← lg + 1\nkülönben\n    ha lg > lgmax, akkor lgmax ← lg\n    lg ← 0',
                 options: [
@@ -892,6 +911,14 @@
             }
         ];
 
+        // 17. kérdés pontosítása a hibátlan matematikai kiértékeléshez
+        const q17 = QUESTION_BANK.find(q => q.id === 17);
+        if (q17) {
+            q17.acceptedAnswers = ['19'];
+            q17.correctAnswer = '19';
+            q17.explanation = '1. kör (x=1): suma=1. 2. kör (x=2, páros): suma=1+2+2=5. 3. kör (x=3): suma=5+3=8. 4. kör (x=4, páros): suma=8+4+2=14. 5. kör (x=5): suma=14+5=19.';
+        }
+
         /**
          * Segédfüggvény tömbök véletlenszerű megkeveréséhez (Fisher-Yates algoritmus)
          */
@@ -904,10 +931,19 @@
             return arr;
         }
 
+        function getTotalPoints() {
+            return correctCount * POINTS_PER_QUESTION + OFFICIAL_BONUS_POINTS;
+        }
+
         /**
          * 4. TESZT INDÍTÁSA
          */
         function startQuiz() {
+            // Ha már kitöltötte, nem indulhat újra
+            if (localStorage.getItem(QUIZ_STORAGE_KEY)) {
+                return;
+            }
+
             const nameInput = document.getElementById('student-name');
             const nameError = document.getElementById('name-error');
             const trimmedName = nameInput.value.trim();
@@ -941,7 +977,7 @@
 
             // Állapot alaphelyzetbe állítása
             currentIndex = 0;
-            score = 0;
+            correctCount = 0;
             userHistory = [];
             isSubmittedToForm = false;
 
@@ -952,12 +988,6 @@
 
             updateScoreUI();
             renderQuestion();
-        }
-
-        function restartQuiz() {
-            clearInterval(timerInterval);
-            document.getElementById('result-screen').classList.add('hidden');
-            document.getElementById('start-screen').classList.remove('hidden');
         }
 
         /**
@@ -975,7 +1005,7 @@
             document.getElementById('question-counter').textContent = `${currentIndex + 1}. kérdés / 10`;
             document.getElementById('bloom-badge').textContent = `Bloom-szint: ${q.bloom}`;
             document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / 10) * 100}%`;
-            document.getElementById('time-info-badge').textContent = `Időkeret: ${q.timeLimit} másodperc`;
+            document.getElementById('time-info-badge').textContent = `Időkeret: ${formatDurationLabel(q.timeLimit)}`;
 
             // Feladattípus címke
             const typeNames = {
@@ -1002,9 +1032,10 @@
             const feedbackBox = document.getElementById('feedback-box');
             feedbackBox.classList.add('hidden');
             document.getElementById('next-btn').classList.add('hidden');
-            
+
             const checkBtn = document.getElementById('check-btn');
             const actionHint = document.getElementById('action-hint');
+            actionHint.classList.remove('text-rose-600', 'font-bold');
 
             // Feladattípus szerinti tartalom kirajzolása
             const area = document.getElementById('interaction-area');
@@ -1028,13 +1059,10 @@
                 renderDragDrop(q, area);
             }
 
-            // Időzítő indítása (30 mp vagy 50 mp)
+            // Időzítő indítása
             startTimer(q.timeLimit);
         }
 
-        /**
-         * A. FELELETVÁLASZTÓS FELADAT (MCQ)
-         */
         function renderMCQ(q, container) {
             const grid = document.createElement('div');
             grid.className = 'grid grid-cols-1 gap-3.5';
@@ -1062,9 +1090,6 @@
             container.appendChild(grid);
         }
 
-        /**
-         * B. FORDÍTÓKÁRTYÁK (FLIP CARDS)
-         */
         function renderCards(q, container) {
             const grid = document.createElement('div');
             grid.className = 'grid grid-cols-1 md:grid-cols-3 gap-4';
@@ -1073,7 +1098,6 @@
                 const wrapper = document.createElement('div');
                 wrapper.className = 'flex flex-col gap-2.5';
 
-                // Flip kártya
                 const cardEl = document.createElement('div');
                 cardEl.className = 'flip-card perspective-1000 h-52 cursor-pointer';
                 cardEl.innerHTML = `
@@ -1094,7 +1118,6 @@
                     playSound('flip');
                 };
 
-                // Kiválasztó gomb a kártya alatt
                 const selectBtn = document.createElement('button');
                 selectBtn.type = 'button';
                 selectBtn.className = 'card-select-btn w-full py-3 px-4 rounded-xl border-2 border-slate-300 font-bold text-sm text-slate-700 hover:border-brand-600 hover:bg-brand-50 transition cursor-pointer';
@@ -1119,9 +1142,6 @@
             container.appendChild(grid);
         }
 
-        /**
-         * C. SZÖVEGKIEGÉSZÍTÉS (FILL IN THE BLANK)
-         */
         function renderFill(q, container) {
             const box = document.createElement('div');
             box.className = 'bg-slate-50 p-5 rounded-2xl border border-slate-200';
@@ -1141,16 +1161,12 @@
             });
         }
 
-        /**
-         * D. DRAG & DROP (EGÉR + ÉRINTŐKÉPERNYŐ + KATTINTÁSOS ALTERNATÍVA)
-         */
         let activeTouchItem = null;
 
         function renderDragDrop(q, container) {
             const wrapper = document.createElement('div');
             wrapper.className = 'space-y-6';
 
-            // Húzható elemek tárolója
             const sourceBox = document.createElement('div');
             sourceBox.id = 'drag-source-pool';
             sourceBox.className = 'flex flex-wrap gap-3 p-4 bg-slate-100 rounded-2xl border-2 border-dashed border-slate-300 min-h-[68px]';
@@ -1160,11 +1176,10 @@
                 sourceBox.appendChild(chip);
             });
 
-            // Célzónák tárolója
             const targetsGrid = document.createElement('div');
             targetsGrid.className = 'grid grid-cols-1 gap-3.5';
 
-            q.shuffledTargets.forEach((targetText, idx) => {
+            q.shuffledTargets.forEach((targetText) => {
                 const row = document.createElement('div');
                 row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-sm';
 
@@ -1177,7 +1192,6 @@
                 dropZone.dataset.target = targetText;
                 dropZone.textContent = 'Húzd ide a megfelelő elemet';
 
-                // HTML5 Drag események
                 dropZone.addEventListener('dragover', (e) => {
                     e.preventDefault();
                     if (!isAnswered) dropZone.classList.add('drag-over');
@@ -1194,7 +1208,6 @@
                     if (chipEl) placeChipInZone(chipEl, dropZone);
                 });
 
-                // Érintés / Kattintás alapú elhelyezés (ha kijelölt egy elemet)
                 dropZone.addEventListener('click', () => {
                     if (isAnswered) return;
                     if (activeTouchItem) {
@@ -1227,7 +1240,6 @@
                 e.dataTransfer.setData('text/plain', id);
             });
 
-            // Kattintás/érintés kijelölés interaktív táblához és mobilhoz
             chip.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (isAnswered) return;
@@ -1241,8 +1253,7 @@
                 }
             });
 
-            // Érintőképernyős húzás (Touch events)
-            chip.addEventListener('touchstart', (e) => {
+            chip.addEventListener('touchstart', () => {
                 if (isAnswered) return;
                 document.querySelectorAll('.draggable-item').forEach(c => c.classList.remove('ring-4', 'ring-amber-400'));
                 activeTouchItem = chip;
@@ -1266,13 +1277,11 @@
 
         function placeChipInZone(chipEl, dropZone) {
             const sourcePool = document.getElementById('drag-source-pool');
-            // Ha már van elem a zónában, visszaküldjük a forrásba
             const existingChip = dropZone.querySelector('.draggable-item');
             if (existingChip) {
                 sourcePool.appendChild(existingChip);
             }
 
-            // Korábbi zóna szövegének visszaállítása, ha onnan jött a chip
             const oldParent = chipEl.parentElement;
             dropZone.textContent = '';
             dropZone.appendChild(chipEl);
@@ -1286,7 +1295,7 @@
         }
 
         /**
-         * 6. IDŐZÍTŐ (30 MP VAGY 50 MP)
+         * 6. IDŐZÍTŐ (3 PERC VAGY 4,5 PERC)
          */
         function startTimer(duration) {
             timeLeft = duration;
@@ -1294,7 +1303,7 @@
             const timerBar = document.getElementById('timer-bar');
             const timerBox = document.getElementById('timer-box');
 
-            timerText.textContent = `${timeLeft} mp`;
+            timerText.textContent = formatSeconds(timeLeft);
             timerBar.style.width = '100%';
             timerBar.className = 'bg-emerald-500 h-full transition-all duration-1000 linear';
             timerBox.classList.remove('bg-rose-600', 'timer-warning');
@@ -1302,12 +1311,12 @@
 
             timerInterval = setInterval(() => {
                 timeLeft--;
-                timerText.textContent = `${timeLeft} mp`;
+                timerText.textContent = formatSeconds(timeLeft);
                 const percentage = (timeLeft / duration) * 100;
                 timerBar.style.width = `${percentage}%`;
 
-                // Figyelmeztetés, ha kevés az idő (<= 8 mp)
-                if (timeLeft <= 8 && timeLeft > 0) {
+                // Figyelmeztetés az utolsó 20 másodpercben
+                if (timeLeft <= 20 && timeLeft > 0) {
                     timerBar.className = 'bg-rose-500 h-full transition-all duration-1000 linear';
                     timerBox.classList.remove('bg-slate-900');
                     timerBox.classList.add('bg-rose-600', 'timer-warning');
@@ -1328,7 +1337,6 @@
             const q = activeQuestions[currentIndex];
             lockInteractions(q, false);
 
-            // Naplózás
             userHistory.push({
                 question: q.question,
                 userAnswer: 'Lejárt az idő (nem válaszolt)',
@@ -1337,8 +1345,7 @@
             });
 
             showFeedback('timeout', 'Lejárt az idő!', `Sajnos elfogyott a rendelkezésre álló idő. Helyes válasz: ${q.correctAnswer}. ${q.explanation}`);
-            
-            // Automatikus továbblépés 2.5 másodperc múlva a követelmény szerint
+
             setTimeout(() => {
                 if (isAnswered && document.getElementById('quiz-screen').classList.contains('hidden') === false) {
                     nextQuestion();
@@ -1394,12 +1401,11 @@
                 isCorrect = allMatch;
             }
 
-            // Időzítő megállítása
             clearInterval(timerInterval);
             isAnswered = true;
 
             if (isCorrect) {
-                score++;
+                correctCount++;
                 updateScoreUI();
                 playSound('correct');
                 showFeedback('correct', 'Helyes! Nagyon ügyes!', q.explanation);
@@ -1410,7 +1416,6 @@
 
             lockInteractions(q, isCorrect);
 
-            // Eredmény mentése
             userHistory.push({
                 question: q.question,
                 userAnswer: userAnswerText,
@@ -1418,7 +1423,6 @@
                 isCorrect: isCorrect
             });
 
-            // Gombok frissítése
             document.getElementById('check-btn').classList.add('hidden');
             const nextBtn = document.getElementById('next-btn');
             document.getElementById('next-btn-text').textContent = (currentIndex === 9) ? 'Eredmények megtekintése' : 'Következő kérdés';
@@ -1432,9 +1436,6 @@
             playSound('wrong');
         }
 
-        /**
-         * Felület zárolása és vizuális kiemelés válaszadás után
-         */
         function lockInteractions(q, isCorrect) {
             document.getElementById('check-btn').classList.add('hidden');
 
@@ -1503,7 +1504,7 @@
         }
 
         function updateScoreUI() {
-            document.getElementById('score-display').textContent = `${score} / 10`;
+            document.getElementById('score-display').textContent = `${correctCount} / 10`;
         }
 
         /**
@@ -1515,51 +1516,68 @@
                 currentIndex++;
                 renderQuestion();
             } else {
-                showResults();
+                showResults(false);
             }
         }
 
-        function showResults() {
+        function showResults(isRestored) {
             clearInterval(timerInterval);
+            document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('quiz-screen').classList.add('hidden');
             document.getElementById('result-screen').classList.remove('hidden');
 
-            const percent = Math.round((score / 10) * 100);
-            const wrong = 10 - score;
+            // Mentés localStorage-be, hogy ne lehessen újrakezdeni
+            if (!isRestored) {
+                try {
+                    localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify({
+                        studentName,
+                        correctCount,
+                        userHistory
+                    }));
+                } catch (e) {
+                    console.warn('Helyi tároló mentési hiba:', e);
+                }
+            }
+
+            const earnedPoints = correctCount * POINTS_PER_QUESTION;
+            const totalPoints = earnedPoints + OFFICIAL_BONUS_POINTS;
+            const roundedGrade = Math.round(totalPoints / 10);
+            const exactGrade = (totalPoints / 10).toFixed(2).replace('.', ',');
+            const wrong = 10 - correctCount;
 
             document.getElementById('result-student-display').textContent = `Tanuló: ${studentName}`;
             document.getElementById('email-status-msg').classList.add('hidden');
             document.getElementById('gform-status-msg').classList.add('hidden');
-            
+
             const gformBtn = document.getElementById('google-form-submit-btn');
             gformBtn.disabled = false;
             gformBtn.classList.remove('opacity-60', 'cursor-not-allowed');
             gformBtn.innerHTML = `<span>Eredmény beküldése most</span><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
 
-            document.getElementById('final-score').textContent = `${score} / 10`;
-            document.getElementById('final-correct').textContent = score;
+            document.getElementById('final-score').textContent = `${totalPoints} / 100`;
+            document.getElementById('final-grade').textContent = roundedGrade;
+            document.getElementById('final-exact-grade').textContent = `Pontos átlag: ${exactGrade}`;
+            document.getElementById('final-correct').textContent = `${correctCount} / 10`;
+            document.getElementById('final-earned-pts').textContent = `${earnedPoints}p + 10p hivatalból`;
             document.getElementById('final-wrong').textContent = wrong;
-            document.getElementById('final-percent').textContent = `${percent}%`;
 
-            // Személyre szabott értékelő üzenet
             const emojiEl = document.getElementById('result-emoji');
             const msgEl = document.getElementById('result-message');
 
-            if (percent >= 90) {
+            if (totalPoints >= 90) {
                 emojiEl.textContent = '🏆';
                 msgEl.textContent = 'Kiváló teljesítmény! Magabiztosan kezeled az elágazásokat, a ciklusokat és az algoritmusok nyomkövetését.';
-            } else if (percent >= 70) {
+            } else if (totalPoints >= 70) {
                 emojiEl.textContent = '🌟';
                 msgEl.textContent = 'Szép munka! Jól érted a programozási szerkezeteket, néhány apró részlet átismétlésével tökéletes lesz.';
-            } else if (percent >= 50) {
+            } else if (totalPoints >= 50) {
                 emojiEl.textContent = '👍';
                 msgEl.textContent = 'Megfelelő eredmény! Érdemes még gyakorolnod a pszeudokódok lépésről lépésre történő követését.';
             } else {
                 emojiEl.textContent = '📚';
-                msgEl.textContent = 'Ne csüggedj! Nézd át újra az összefoglaló diákat és a megoldott feladatokat, majd próbáld meg újra!';
+                msgEl.textContent = 'Nézd át újra az összefoglaló diákat és a megoldott feladatokat a még jobb eredményért!';
             }
 
-            // Részletes lista kirajzolása
             const reviewList = document.getElementById('review-list');
             reviewList.innerHTML = '';
 
@@ -1570,7 +1588,7 @@
                     <div class="flex items-start justify-between gap-2 mb-1">
                         <span class="font-bold text-slate-900">${idx + 1}. ${escapeHTML(item.question)}</span>
                         <span class="shrink-0 font-bold text-sm px-2.5 py-0.5 rounded-lg ${item.isCorrect ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">
-                            ${item.isCorrect ? 'Helyes' : 'Hibás'}
+                            ${item.isCorrect ? 'Helyes (+9p)' : 'Hibás (0p)'}
                         </span>
                     </div>
                     <div class="text-sm text-slate-700 mt-1">
@@ -1590,39 +1608,39 @@
             const statusMsg = document.getElementById('gform-status-msg');
             const btn = document.getElementById('google-form-submit-btn');
 
-            // Ellenőrizzük, hogy a tanár beállította-e már a saját Google Űrlap linkjét
-            if (GOOGLE_FORM_CONFIG.formActionUrl.includes('IDE_ILLESZD_BE')) {
-                statusMsg.textContent = '⚠️ A tanári Google Űrlap linkje még nincs beállítva a fájlban! Használd az alábbi másolás vagy PDF letöltés gombot.';
-                statusMsg.className = 'text-sm font-bold mt-3 text-amber-800 bg-amber-100 p-3 rounded-xl';
-                statusMsg.classList.remove('hidden');
-                playSound('wrong');
-                return;
+            let cleanActionUrl = GOOGLE_FORM_CONFIG.formActionUrl.trim();
+            if (cleanActionUrl.includes('/viewform')) {
+                cleanActionUrl = cleanActionUrl.split('/viewform')[0] + '/formResponse';
             }
 
             btn.disabled = true;
             btn.classList.add('opacity-60', 'cursor-not-allowed');
             btn.textContent = 'Küldés folyamatban...';
 
-            const percent = Math.round((score / 10) * 100);
-            const scoreSummary = `${score} / 10 pont (${percent}%)`;
+            const earnedPoints = correctCount * POINTS_PER_QUESTION;
+            const totalPoints = earnedPoints + OFFICIAL_BONUS_POINTS;
+            const roundedGrade = Math.round(totalPoints / 10);
+            const scoreSummary = `${totalPoints} / 100 pont (${earnedPoints}p + 10p hivatalból) | Jegy: ${roundedGrade}`;
             const detailsText = buildPlainTextReport();
 
-            const formData = new FormData();
-            formData.append(GOOGLE_FORM_CONFIG.entryStudentName, studentName);
-            formData.append(GOOGLE_FORM_CONFIG.entryScore, scoreSummary);
-            formData.append(GOOGLE_FORM_CONFIG.entryDetails, detailsText);
+            const params = new URLSearchParams();
+            params.append(GOOGLE_FORM_CONFIG.entryStudentName, studentName);
+            params.append(GOOGLE_FORM_CONFIG.entryScore, scoreSummary);
+            params.append(GOOGLE_FORM_CONFIG.entryDetails, detailsText);
 
             try {
-                // A mode: 'no-cors' lehetővé teszi, hogy a böngésző hiba nélkül elküldje az adatokat a Google Űrlapnak
-                await fetch(GOOGLE_FORM_CONFIG.formActionUrl, {
+                await fetch(cleanActionUrl, {
                     method: 'POST',
                     mode: 'no-cors',
-                    body: formData
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                    },
+                    body: params.toString()
                 });
 
                 isSubmittedToForm = true;
                 btn.innerHTML = '<span>✅ Sikeresen elküldve!</span>';
-                statusMsg.textContent = '🎉 Gratulálunk! Az eredményed sikeresen megérkezett a tanárodhoz. Most már a Google Classroomban is rákattinthatsz a "Leadás" gombra!';
+                statusMsg.textContent = '🎉 Gratulálunk! Az eredményed sikeresen megérkezett a tanárodhoz.';
                 statusMsg.className = 'text-sm font-bold mt-3 text-emerald-800 bg-emerald-100 p-3 rounded-xl';
                 statusMsg.classList.remove('hidden');
                 playSound('correct');
@@ -1638,38 +1656,11 @@
             }
         }
 
-        /**
-         * 8/C. EREDMÉNY ÖSSZEÁLLÍTÁSA ÉS KÜLDÉSE E-MAILBEN
-         */
-        function buildPlainTextReport() {
-            const percent = Math.round((score / 10) * 100);
-            const nowStr = new Date().toLocaleString('hu-HU');
-            let lines = [
-                'INFORMATIKA ÉS IKT – IX. OSZTÁLY KVÍZ EREDMÉNY',
-                '==============================================',
-                `Tanuló neve: ${studentName}`,
-                `Dátum: ${nowStr}`,
-                `Elért pontszám: ${score} / 10 pont (${percent}%)`,
-                '',
-                'Részletes válaszok:'
-            ];
-
-            userHistory.forEach((item, idx) => {
-                const status = item.isCorrect ? '[HELYES]' : '[HIBÁS]';
-                lines.push(`${idx + 1}. ${status} ${item.question}`);
-                lines.push(`   Tanuló válasza: ${item.userAnswer}`);
-                if (!item.isCorrect) {
-                    lines.push(`   Helyes válasz: ${item.correctAnswer}`);
-                }
-            });
-
-            return lines.join('\n');
-        }
-
         function sendEmailResult() {
             const statusMsg = document.getElementById('email-status-msg');
-            const percent = Math.round((score / 10) * 100);
-            const subject = encodeURIComponent(`Informatika kvíz eredmény – ${studentName} (${score}/10, ${percent}%)`);
+            const totalPoints = getTotalPoints();
+            const roundedGrade = Math.round(totalPoints / 10);
+            const subject = encodeURIComponent(`Informatika kvíz eredmény – ${studentName} (${totalPoints}/100 pont, Jegy: ${roundedGrade})`);
             const body = encodeURIComponent(buildPlainTextReport());
 
             statusMsg.textContent = `✅ A levelezőprogram megnyitása folyamatban (${TEACHER_DISPLAY_NAME})...`;
@@ -1692,7 +1683,7 @@
             document.body.removeChild(tempArea);
 
             btn.textContent = '✅ Kimásolva!';
-            statusMsg.textContent = '📋 Az eredmény a vágólapra került! Most már beillesztheted (Ctrl+V) bármilyen e-mailbe.';
+            statusMsg.textContent = '📋 Az eredmény a vágólapra került! Most már beillesztheted (Ctrl+V) bármilyen üzenetbe.';
             statusMsg.className = 'text-sm font-semibold mt-2 text-emerald-700';
             statusMsg.classList.remove('hidden');
             playSound('correct');
@@ -1700,6 +1691,40 @@
             setTimeout(() => {
                 btn.textContent = '📋 Eredmény másolása vágólapra';
             }, 3000);
+        }
+
+        /**
+         * 8/C. EREDMÉNY ÖSSZEÁLLÍTÁSA A GOOGLE ŰRLAPHOZ
+         */
+        function buildPlainTextReport() {
+            const earnedPoints = correctCount * POINTS_PER_QUESTION;
+            const totalPoints = earnedPoints + OFFICIAL_BONUS_POINTS;
+            const roundedGrade = Math.round(totalPoints / 10);
+            const exactGrade = (totalPoints / 10).toFixed(2).replace('.', ',');
+            const nowStr = new Date().toLocaleString('hu-HU');
+            let lines = [
+                'PYTHON PROGRAMOZÁS – IX. OSZTÁLY FELMÉRŐ EREDMÉNY',
+                '===================================================',
+                `Tanuló neve: ${studentName}`,
+                `Dátum: ${nowStr}`,
+                `Helyes válaszok: ${correctCount} / 10 (${earnedPoints} pont)`,
+                `Hivatalból járó pont: +${OFFICIAL_BONUS_POINTS} pont`,
+                `Összpontszám: ${totalPoints} / 100 pont`,
+                `Érdemjegy: ${roundedGrade} (${exactGrade})`,
+                '',
+                'Részletes válaszok:'
+            ];
+
+            userHistory.forEach((item, idx) => {
+                const status = item.isCorrect ? '[HELYES +9p]' : '[HIBÁS 0p]';
+                lines.push(`${idx + 1}. ${status} ${item.question}`);
+                lines.push(`   Tanuló válasza: ${item.userAnswer}`);
+                if (!item.isCorrect) {
+                    lines.push(`   Helyes válasz: ${item.correctAnswer}`);
+                }
+            });
+
+            return lines.join('\n');
         }
 
         /**
@@ -1750,41 +1775,48 @@
                 newCanvasPage();
 
                 // Fejléc sáv
-                ctx.fillStyle = '#4f46e5';
+                ctx.fillStyle = '#2563eb';
                 ctx.fillRect(0, 0, pageWidthPx, 170);
 
                 ctx.fillStyle = '#ffffff';
                 ctx.font = 'bold 38px Inter, Arial, sans-serif';
-                ctx.fillText('Informatika és IKT – IX. osztály', 60, 75);
+                ctx.fillText('Python Programozás – IX. osztály', 60, 75);
 
                 ctx.font = '24px Inter, Arial, sans-serif';
-                ctx.fillStyle = '#e0e7ff';
-                ctx.fillText('Interaktív Tudáspróba Eredménykimutatás', 60, 125);
+                ctx.fillStyle = '#dbeafe';
+                ctx.fillText('Interaktív Felmérő Eredménykimutatás', 60, 125);
 
                 // Tanuló adatai és összegzés
                 const nowStr = new Date().toLocaleString('hu-HU');
-                const percent = Math.round((score / 10) * 100);
+                const earnedPoints = correctCount * POINTS_PER_QUESTION;
+                const totalPoints = earnedPoints + OFFICIAL_BONUS_POINTS;
+                const roundedGrade = Math.round(totalPoints / 10);
+                const exactGrade = (totalPoints / 10).toFixed(2).replace('.', ',');
 
                 ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(60, 200, pageWidthPx - 120, 160);
+                ctx.fillRect(60, 200, pageWidthPx - 120, 195);
                 ctx.strokeStyle = '#cbd5e1';
                 ctx.lineWidth = 2;
-                ctx.strokeRect(60, 200, pageWidthPx - 120, 160);
+                ctx.strokeRect(60, 200, pageWidthPx - 120, 195);
 
                 ctx.fillStyle = '#0f172a';
                 ctx.font = 'bold 26px Inter, Arial, sans-serif';
-                ctx.fillText(`Tanuló neve: ${studentName}`, 90, 250);
+                ctx.fillText(`Tanuló neve: ${studentName}`, 90, 248);
 
                 ctx.font = '22px Inter, Arial, sans-serif';
                 ctx.fillStyle = '#334155';
-                ctx.fillText(`Dátum és időpont: ${nowStr}`, 90, 295);
+                ctx.fillText(`Dátum és időpont: ${nowStr}`, 90, 290);
 
                 ctx.font = 'bold 24px Inter, Arial, sans-serif';
                 ctx.fillStyle = '#047857';
-                ctx.fillText(`Elért pontszám: ${score} / 10 pont (${percent}%)`, 90, 340);
+                ctx.fillText(`Összpontszám: ${totalPoints} / 100 pont (${earnedPoints}p + 10p hivatalból)`, 90, 334);
+
+                ctx.font = 'bold 26px Inter, Arial, sans-serif';
+                ctx.fillStyle = '#1d4ed8';
+                ctx.fillText(`Érdemjegy: ${roundedGrade} (pontos átlag: ${exactGrade})`, 90, 376);
 
                 // Kérdések listázása
-                let cursorY = 410;
+                let cursorY = 445;
                 ctx.fillStyle = '#0f172a';
                 ctx.font = 'bold 28px Inter, Arial, sans-serif';
                 ctx.fillText('Részletes válaszok:', 60, cursorY);
@@ -1812,7 +1844,7 @@
                     );
 
                     // Tanuló válasza
-                    const statusLabel = item.isCorrect ? '[HELYES]' : '[HIBÁS]';
+                    const statusLabel = item.isCorrect ? '[HELYES +9p]' : '[HIBÁS 0p]';
                     const statusColor = item.isCorrect ? '#047857' : '#be123c';
                     cursorY = drawWrappedText(
                         `${statusLabel} Tanuló válasza: ${item.userAnswer}`,
@@ -1850,7 +1882,7 @@
                 doc.addImage(finalImg, 'JPEG', 0, 0, 210, 297);
 
                 const safeFileName = studentName.replace(/[^a-zA-Z0-9áéíóöőúüűÁÉÍÓÖŐÚÜŰ_-]/g, '_');
-                doc.save(`Informatika_Kviz_Eredmeny_${safeFileName}.pdf`);
+                doc.save(`Python_Felmero_Eredmeny_${safeFileName}.pdf`);
             } catch (err) {
                 console.error('PDF generálási hiba:', err);
             }
